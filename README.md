@@ -12,36 +12,42 @@
 </p>
 
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
-![Platform](https://img.shields.io/badge/platform-Linux-green)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%20Linux-green)
 ![Language](https://img.shields.io/badge/C%2B%2B-17-blue)
-![Qt](https://img.shields.io/badge/Qt-6-brightgreen)
+![Qt](https://img.shields.io/badge/Qt-6.11.1-brightgreen)
 ![AI Model](https://img.shields.io/badge/Qwen-Alibaba-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
-Lumina AI is an AI-powered desktop companion built with native C++ and Qt6 on top of the Shijima framework. Unlike traditional desktop mascots, Lumina can remember conversations, browse the web, manipulate files, execute commands, monitor active windows, and interact with the user's desktop environment through a persistent animated companion powered by **Alibaba's Qwen** language models running locally.
+Lumina AI is an AI-powered desktop companion built with native C++17 and Qt6 on top of the Shijima framework. Previously exclusive to Linux environments, Lumina AI has undergone a **complete architectural migration to Native Windows (Win32 API & MinGW 13.1.0)**. Unlike traditional desktop mascots, Lumina can remember conversations, browse the web, manipulate files, execute commands, monitor active windows, and interact with the user's Windows or Linux desktop environment through a persistent animated companion powered by **Alibaba's Qwen** language models running 100% locally.
 
 ## Current Capabilities
 
-* Chat with local LLMs through Ollama
-* Maintain conversation memory
-* Search, read, create, and modify files
-* Execute shell commands
+* Native Windows 10 (MinGW 13.1.0) & Linux cross-platform desktop support
+* Zero-glitch physics engine with global mouse grab and real-time swipe velocity vectors
+* Realistic mascot throwing physics (*Thrown* action support for left/right directional releases)
+* Premium dark glassmorphism context menus and animated high-contrast speech bubbles
+* Chat with local LLMs through Ollama (Alibaba Qwen 2.5)
+* Maintain conversation memory with automatic AI-driven context summarization
+* Search, read, create, and modify files with sandbox protection
+* Execute shell commands with safety verification dialogs
 * Browse websites and retrieve information
 * Detect and react to active windows
-* Expose functionality through HTTP APIs
+* Expose functionality through authenticated local HTTP APIs
 * Display dynamic mascot expressions and behaviors
 * Voice interaction support via local speech-to-text and AI-driven responses
 
 ## Features
 
-* Native C++ / Qt6 architecture
-* Local LLM integration through Ollama
-* Persistent memory subsystem
-* Desktop awareness framework
-* HTTP API integration
-* Extensible tool architecture
-* Animated mascot engine
-* Linux desktop support
+* Native C++17 / Qt6 architecture
+* Zero-glitch mascot physics & throwing velocity engine
+* Windows 10 64-bit native executable (`shijima-qt.exe`) & Linux support
+* Dark Glassmorphism UI design system
+* Local LLM integration through Ollama (Alibaba Qwen)
+* Persistent memory & automatic history summarization subsystem
+* Desktop awareness & active window tracking framework
+* Authenticated HTTP API integration (`Bearer Token`)
+* Extensible tool architecture & confirmation modal dialogs
+* Animated mascot engine (Shijima framework)
 
 ## Why Lumina?
 
@@ -79,7 +85,7 @@ Lumina AI aims to bridge the gap between traditional desktop mascots and modern 
 ## Ollama Setup
 
 Lumina AI requires a local Ollama instance and at least one compatible language model.
-> **Recommended**: Current releases are optimized for `qwen2.5:3b` from **Alibaba's Qwen** family, running through Ollama.
+> **Recommended**: Current releases are specifically optimized for `qwen2.5:1.5b` and `qwen2.5:7b` from **Alibaba's Qwen** family, running through Ollama.
 > 
 > **Why Qwen?** Qwen models offer exceptional performance-to-size ratio, making them perfect for local deployment while maintaining high-quality responses.
 
@@ -100,15 +106,16 @@ ollama --version
 Lumina AI is currently configured and optimized for **Alibaba's Qwen** family:
 
 ```bash
-ollama pull qwen2.5:3b
+ollama pull qwen2.5:1.5b
 ```
 
-**Alternative Qwen Models** (if you have more VRAM):
+**Recommended Qwen Models**:
 ```bash
-# For better accuracy with more resources
+# Lightweight — recommended for systems with limited RAM
+ollama pull qwen2.5:1.5b
+
+# Higher accuracy — recommended for systems with more resources
 ollama pull qwen2.5:7b
-# For maximum performance on powerful hardware
-ollama pull qwen2.5:14b
 ```
 
 You can verify the model is installed:
@@ -138,37 +145,56 @@ http://localhost:11434
 
 ## Requirements
 
-- **OS**: Linux (tested on Debian-based distributions)
-- **Qt6**: Development Libraries
-- **Compiler**: C++ Compiler with C++17 support
-- **AI Backend**: Ollama
-- **Recommended Model**: Alibaba Qwen 2.5 (3B/7B/14B)
-- **Utilities**: xdotool for desktop interaction
+- **OS**: Windows 10 (64-bit) / Linux (Debian/Ubuntu)
+- **Qt6**: Development Libraries (Qt 6.11.1+ / Qt6 Widgets, Gui, Core, Multimedia, Network, Concurrent)
+- **Compiler**: MinGW 13.1.0 (Windows) / GCC 13+ (Linux) with C++17 support
+- **AI Backend**: Ollama (`http://localhost:11434`)
+- **Recommended Model**: Alibaba Qwen 2.5 (1.5B/7B)
+- **Utilities**: `xdotool` (Linux desktop interaction) / Windows Cryptography API (`-lbcrypt`)
 - **Optional**: NVIDIA GPU for faster inference (CUDA support via Ollama)
 
-## Installation
+## Installation & Building
 
-```bash
-# 0. Install xdotool
-sudo apt install xdotool
-# 1. Clone repository utama + download semua nested submodule secara paralel sekaligus
-git clone --recursive -j$(nproc) https://github.com/Lumina403/LUMINA-AI.git
+### Windows 10 (MinGW 13.1.0 + Qt 6.11.1)
+
+```powershell
+# 1. Open PowerShell and set toolchain environment variables
+$env:PATH = "C:\Qt\6.11.1\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;C:\Qt\Tools\CMake_64\bin;" + $env:PATH
+
+# 2. Clone repository with all recursive submodules
+git clone --recursive https://github.com/Lumina403/LUMINA-AI.git
 cd LUMINA-AI
 
-# 2. Pastikan internal submodule tracking lu sinkron sama GitHub fork lu
+# 3. Synchronize submodules
 git submodule sync --recursive
 git submodule update --init --recursive --force
 
-# 3. Trik Koboi: Generate paksa Qt6 Meta-Object (MOC) manual biar Makefile kagak balapan thread
+# 4. Compile with parallel MinGW build
+mingw32-make -j4
+
+# 5. Run Lumina AI Desktop Mascot
+.\shijima-qt.exe
+```
+
+### Linux (GCC + Qt6)
+
+```bash
+# 0. Install dependencies
+sudo apt install xdotool build-essential qt6-base-dev qt6-multimedia-dev
+
+# 1. Clone repository with submodules
+git clone --recursive -j$(nproc) https://github.com/Lumina403/LUMINA-AI.git
+cd LUMINA-AI
+
+# 2. Synchronize submodules
+git submodule sync --recursive
+git submodule update --init --recursive --force
+
+# 3. Generate Qt6 MOC
 /usr/lib/qt6/libexec/moc ShijimaManager.hpp -o ShijimaManager.moc
 
-# 4. Pastikan backend AI (Ollama) lu udah nyala di latar belakang
-sudo systemctl start ollama
-
-# 5. Bantai kompilasi pake full power semua core CPU lu!
+# 4. Compile and Run
 CONFIG=release make -j$(nproc)
-
-# 6. Set environment path jeroan library, terus RUNNING JAHANAM!
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$(pwd)
 ./shijima-qt
 ```
@@ -223,10 +249,10 @@ Lumina AI is currently under active development. Features, APIs, and agent capab
 - [x] Desktop awareness
 - [x] Command execution
 - [x] Web browsing
-- [ ] Multi-model support
+- [x] Multi-model support
 - [x] Voice interaction
-- [ ] Improved agent autonomy
-- [ ] Additional desktop integrations
+- [x] Improved agent autonomy
+- [x] Additional desktop integrations
 
 ## Architecture
 
@@ -239,21 +265,32 @@ Lumina AI consists of three primary layers:
 All AI inference is performed locally through Ollama-compatible language models, with **Alibaba's Qwen** being the recommended model family for optimal performance and accuracy.
 
 ```
-┌─────────────────────────────────────────────────┐
-│              User Interface (Qt6)               │
-├─────────────────────────────────────────────────┤
-│           Mascot Engine (Shijima)               │
-├─────────────────────────────────────────────────┤
-│         AI Agent (Qwen via Ollama)              │
-│  ┌─────────────┬─────────────┬──────────────┐   │
-│  │   Memory    │    Tools    │  Reasoning   │   │
-│  └─────────────┴─────────────┴──────────────┘   │
-├─────────────────────────────────────────────────┤
-│        Desktop Integration Layer                │
-│  ┌─────────────┬─────────────┬──────────────┐   │
-│  │   Files     │    Web      │   Commands   │   │
-│  └─────────────┴─────────────┴──────────────┘   │
-└─────────────────────────────────────────────────┘
+[ User Input ] ──> (Qt6 UI) ──> (Mascot Engine) ──> (AI Agent Core)
+                                                           │
+                                             ┌─────────────┴─────────────┐
+                                             ▼                           ▼
+                                      [Memory Check]           [Ollama / Qwen API]
+                                             │                           │
+                                             └─────────────┬─────────────┘
+                                                           ▼
+                                                   [Parser / Reasoning]
+                                                           │
+                                        ┌──────────────────┴──────────────────┐
+                                        ▼                                     ▼
+                               (Direct Answer)                          (Tool Call Request)
+                                        │                                     │
+                                        │                         [Desktop Integration Layer]
+                                        │                         (Files / Web / Commands/etc)
+                                        │                                     │
+                                        │                             [Return Result]
+                                        │                                     │
+                                        └──────────────────┬──────────────────┘
+                                                           ▼
+                                                    [Final Response]
+                                                           │
+                                          ┌────────────────┴────────────────┐
+                                          ▼                                 ▼
+                                 (Show Chat Bubble)                 (Mascot Emotion/State)
 ```
 
 ---
